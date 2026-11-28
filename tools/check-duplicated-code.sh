@@ -44,7 +44,7 @@ copyTemplates() {
 
 copyTemplates "${moduleDir}/src" "${templateDir}/module"
 
-if [[ -z "$(find "${templateDir}/module" -name '*.phtml' -print -quit)" ]]; then
+if [[ ! -d "${templateDir}/module" ]] || [[ -z "$(find "${templateDir}/module" -name '*.phtml' -print -quit)" ]]; then
   exit "${result}"
 fi
 

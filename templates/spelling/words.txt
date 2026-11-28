@@ -95,6 +95,7 @@ timestampdiff
 tinyint
 tocart
 tocompare
+topmenu
 translit
 uncacheable
 upsell
