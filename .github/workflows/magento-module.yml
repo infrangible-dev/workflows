@@ -7,6 +7,7 @@
 #   - static analysis (PHPStan with the phpstan.neon of the module and infrangible/phpstan-magento from its
 #     require-dev), with every Magento version
 #   - deprecated code, replaced or suppressed with a reason (tools/check-deprecations.sh), with the newest Magento version
+#   - XML files against the schemas of Magento they declare (tools/check-xml-schemas.php), with every Magento version
 #   - unit tests (PHPUnit with the phpunit.xml of the module), with every Magento version
 #
 # Release (on a push to the default branch, only if all checks passed):
@@ -141,11 +142,15 @@ jobs:
         run: "${MAGENTO_ROOT}/vendor/bin/phpcs"
 
       - name: Check out shared tools
-        if: matrix.phpcs
         uses: actions/checkout@v7
         with:
           repository: infrangible-dev/workflows
           path: workflows
+
+      - name: XML schemas
+        # the XML files of the module against the schemas of Magento they declare, with every Magento version, because
+        # the schemas differ between versions; an invalid etc/adminhtml/system.xml stops the console and the admin
+        run: php workflows/tools/check-xml-schemas.php module "${MAGENTO_ROOT}"
 
       - name: Code conventions
         if: matrix.phpcs

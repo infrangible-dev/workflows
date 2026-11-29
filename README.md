@@ -115,6 +115,11 @@ rejects modules that allow fewer PHP versions than the Magento versions they sup
      deprecated class (PhpStorm reports the `use` statement, the check looks up the doc comment of the imported class
      through Magento's autoloader). Suppressions without reason fail,
      suppressions that cover no finding are reported as warnings
+   - valid XML configuration: every XML file of the module that declares a schema of Magento
+     (`xsi:noNamespaceSchemaLocation="urn:magento:..."`, for example `etc/adminhtml/system.xml`, `etc/di.xml` or the
+     layout files) is validated against it with `tools/check-xml-schemas.php`, like Magento does when it reads the
+     file, with every Magento version of the matrix, because the schemas differ between versions; an invalid
+     `system.xml` would otherwise only show up as an error of Magento's console and admin after the release
 3. PHPStan with the `phpstan.neon` of the module, which includes `magento.neon` of
    [infrangible/phpstan-magento](https://github.com/infrangible-dev/phpstan-magento) from the Magento installation: level
    9, the `@throws` tags as PhpStorm expects them, typed properties that are read before they are set, the classes that
@@ -217,6 +222,10 @@ installs them:
 cosyses PHPStanDeprecationRules 2.0
 tools/check-deprecations.sh /usr/local/lib/composer-tools/phpstan-deprecation-rules /var/www/module /var/www/magento
 ```
+
+`php tools/check-xml-schemas.php <module directory> <Magento directory>` runs the schema check of the XML files
+locally against the schemas of that Magento installation, for example in the cli container of the Anodosys development
+environment: `php tools/check-xml-schemas.php /var/www/module /var/www/magento`.
 
 `tools/check-composer-requirements.sh <composer-require-checker> <module directory>` runs the dependency check of the
 workflow locally, for example in the cli container of the Anodosys development environment, where the vendor
