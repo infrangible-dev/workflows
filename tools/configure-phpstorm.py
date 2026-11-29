@@ -15,7 +15,8 @@
       source folders from the PSR-4 autoload of composer.json
     - unchecked-exceptions.xml: exceptions that need no @throws tag (.idea/php.xml, merged with existing ones)
     - js-libraries.xml: JavaScript libraries (.idea/libraries/<name>.xml), assigned to the project
-      (.idea/jsLibraryMappings.xml, merged with libraries assigned there already)
+      (.idea/jsLibraryMappings.xml, merged with libraries assigned there already, except downloaded jQuery
+      definitions, which replace the jQuery of Magento's library)
     - scopes.xml: scopes that inspections.xml refers to (.idea/scopes/<name>.xml)
     - ../spelling/words.txt: words for the spell checker, shared with tools/check-spelling.sh, for example from class
       names like ReinitableConfigInterface (.idea/dictionaries/magento.xml; the dictionary "project" of the module
@@ -486,6 +487,10 @@ def js_library(name: str, files: list[str]) -> str:
     )
 
 
+def is_conflicting_js_library(name: str) -> bool:
+    return name == "jquery" or name.startswith("@types/jquery")
+
+
 def apply_js_library_mappings(mappings: str, names: list[str]) -> str:
     if not mappings:
         mappings = (
@@ -503,6 +508,10 @@ def apply_js_library_mappings(mappings: str, names: list[str]) -> str:
             1,
         )
     libraries = [library.strip() for library in project.group(1).split(",") if library.strip()]
+    # jQuery definitions that PhpStorm offers to download replace the jQuery of Magento's library: with the TypeScript
+    # definitions, the type "jQuery" of the JSDoc in the modules means the static jQuery function, so all methods of
+    # jQuery objects are reported as "Unresolved function or method" (m2-form-storage, 2026-11-29)
+    libraries = [library for library in libraries if not is_conflicting_js_library(library)]
     libraries += [name for name in names if name not in libraries]
     return mappings.replace(project.group(0), '<file url="PROJECT" libraries="{' + ", ".join(libraries) + '}" />', 1)
 
