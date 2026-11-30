@@ -53,6 +53,7 @@ gridcolumn
 groupable
 gstatic
 gteq
+gtin
 hyvä
 ifnull
 innodb
@@ -68,6 +69,7 @@ maxage
 mediabrowser
 mediumint
 mediumtext
+microdata
 minicart
 msrp
 namegridcolumn
