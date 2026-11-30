@@ -24,6 +24,7 @@ colorstr
 computedstyle
 cpot
 cpott
+crammd
 creditmemo
 crosssell
 custgroup
@@ -70,6 +71,7 @@ minicart
 msrp
 namegridcolumn
 noroute
+nosniff
 onepage
 opensearch
 pagebuilder
@@ -87,7 +89,9 @@ sgridcolumn
 showcart
 sitemapindex
 skus
+smtps
 softwareentwicklung
+starttls
 subline
 superglobal
 tablerate
