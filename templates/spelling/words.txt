@@ -64,6 +64,7 @@ luma
 magento
 mailcatcher
 massaction
+maxage
 mediabrowser
 mediumint
 mediumtext
