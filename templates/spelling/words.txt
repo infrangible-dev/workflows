@@ -8,6 +8,7 @@ addbefore
 addto
 addtocart
 adminhtml
+aitraffic
 aivisibility
 allmethods
 allregion
