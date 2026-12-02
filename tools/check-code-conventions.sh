@@ -103,6 +103,11 @@
 # The JavaScript of the module has no duplicated fragments of 6 or more lines (without empty lines and lines with only
 # brackets); PhpStorm reports them as "Duplicated code fragment", PHPCPD checks only PHP.
 #
+# Admin menu entries have IDs whose part after "::" is not the name of a main menu entry of Magento (catalog, content,
+# customer, dashboard, marketing, partners, report, sales, stores, system): Magento gives each menu entry the CSS class
+# "item-<part after ::>", and the admin theme shows the icon of that main entry before the title, as an empty box in the
+# submenu ("Infrangible_AiTraffic::report" got the icon of Reports).
+#
 # Usage: tools/check-code-conventions.sh <module directory>
 
 set -u
@@ -1641,6 +1646,27 @@ if [[ -z "${RULES_DIR}" ]] && [[ "${name}" != "infrangible/m2-foundation" ]] && 
 import json, sys
 sys.exit(0 if "infrangible/m2-foundation" in json.load(open("composer.json")).get("require", {}) else 1)'; then
   message="Every module requires infrangible/m2-foundation in composer.json"
+  if [[ -n "${GITHUB_ACTIONS:-}" ]]; then
+    echo "::error::${message}"
+  else
+    echo "${message}" >&2
+  fi
+  failed=1
+fi
+
+# admin menu IDs whose CSS class "item-<part after ::>" is the class of a main menu entry with an icon
+menuIconIds=$(python3 -c '
+import glob, re
+icons = {"catalog", "content", "customer", "dashboard", "marketing", "partners", "report", "sales", "stores", "system"}
+for path in sorted(glob.glob("src/etc/adminhtml/menu.xml")):
+    for number, line in enumerate(open(path, encoding="utf-8"), 1):
+        for menuId in re.findall(r"<add\s[^>]*\bid=\"([^\"]+)\"", line):
+            if menuId.split("::")[-1].lower().replace("_", "-") in icons:
+                print(f"{path}:{number}: menu ID {menuId}")
+')
+if [[ -n "${menuIconIds}" ]]; then
+  echo "${menuIconIds}"
+  message="Admin menu IDs end with a name of their own after \"::\" (for example \"::ai_traffic_report\" instead of \"::report\"): Magento shows the icon of the main menu entry with the same name before the title"
   if [[ -n "${GITHUB_ACTIONS:-}" ]]; then
     echo "::error::${message}"
   else
