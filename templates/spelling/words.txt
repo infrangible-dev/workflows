@@ -80,6 +80,7 @@ mediabrowser
 mediumint
 mediumtext
 microdata
+middlename
 minicart
 msrp
 namegridcolumn
