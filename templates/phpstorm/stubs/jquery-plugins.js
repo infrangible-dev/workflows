@@ -30,3 +30,16 @@ jQuery.fn.offcanvas = function (options) {
 jQuery.fn.offcanvasTrigger = function (options) {
     return this;
 };
+
+/**
+ * Select2 4.1.0-rc.0 (m2-select2, select2.js): turns the select elements into Select2 boxes, or calls a method of
+ * them ("open", "close", "destroy", "data", ...).
+ *
+ * @param {(Object|string)} [options] the options of Select2 (dropdownParent, dropdownCssClass,
+ *     minimumResultsForSearch, templateResult, ...) or the name of a method
+ *
+ * @returns {(jQuery|*)}
+ */
+jQuery.fn.select2 = function (options) {
+    return this;
+};
