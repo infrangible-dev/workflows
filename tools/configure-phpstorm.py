@@ -48,7 +48,9 @@ Usage: configure-phpstorm.py [--check] [--ide-profile <file>] <module directory>
     --check                 only report modules whose settings differ, exit with 1 if any differs (also without
                             --check: Magento schemas of the module that PhpStorm cannot load and that have no
                             corrected copy in templates/phpstorm/schemas, and imported factories and proxies that
-                            are not generated yet in generated/code, which PhpStorm reports as undefined classes)
+                            are not generated yet in generated/code, which PhpStorm reports as undefined classes,
+                            and required packages of composer.json that the vendor folder of the development
+                            environment lacks or has in another version)
     --ide-profile <file>    also write the inspection settings into this IDE profile, for example
                             /mnt/c/Users/<user>/AppData/Roaming/JetBrains/PhpStorm<version>/inspection/Magento.xml;
                             PhpStorm saves IDE profiles itself, so close it before using this option; a missing
@@ -565,6 +567,83 @@ def missing_generated_classes(directory: Path) -> list[str]:
     return sorted(set(missing))
 
 
+
+def version_tuple(version: str) -> tuple[int, ...] | None:
+    """Returns the numbers of a version like 104.0.8-p3 or v2.4.3 (patch suffixes count as the version itself), None for
+    versions without numbers like dev-master."""
+    match = re.match(r"v?(\d+(?:\.\d+)*)", version.strip())
+    if not match:
+        return None
+    numbers = [int(number) for number in match.group(1).split(".")]
+    return tuple((numbers + [0, 0, 0])[:max(3, len(numbers))])
+
+
+def satisfies(version: tuple[int, ...], constraint: str) -> bool | None:
+    """Returns whether the version satisfies one Composer constraint (alternatives with ||, all parts of an alternative
+    separated by spaces or commas), None for forms that the check does not know."""
+    known = True
+    for alternative in constraint.split("||"):
+        fulfilled = True
+        for part in re.split(r"[\s,]+", alternative.strip()):
+            if part in ("", "*"):
+                continue
+            match = re.fullmatch(r"(~|\^|>=|<=|>|<|==|=)?v?(\d+(?:\.\d+)*)(\.\*)?(?:-[\w.]+)?(?:@\w+)?", part)
+            if not match:
+                known = False
+                fulfilled = False
+                break
+            operator, numbers, wildcard = match.group(1) or "=", match.group(2), match.group(3)
+            bound = version_tuple(numbers) or (0, 0, 0)
+            count = len(numbers.split("."))
+            if wildcard or operator in ("~", "^"):
+                if operator == "^":
+                    position = next((index for index, number in enumerate(bound) if number), count - 1)
+                elif operator == "~":
+                    position = max(count - 2, 0)
+                else:
+                    position = count - 1
+                upper = list(bound[:position + 1])
+                upper[-1] += 1
+                fulfilled = bound <= version and version[:position + 1] < tuple(upper)
+            elif operator in ("=", "=="):
+                fulfilled = version[:count] == bound[:count]
+            else:
+                fulfilled = {">=": version >= bound, "<=": version <= bound, ">": version > bound,
+                             "<": version < bound}[operator]
+            if not fulfilled:
+                break
+        if fulfilled:
+            return True
+    return False if known else None
+
+
+def outdated_packages(directory: Path) -> list[str]:
+    """Returns the packages of the require section of composer.json that the vendor folder of the development
+    environment lacks or has in a version outside the constraint: the environment merges composer.json only when it is
+    created, so later changes of the requirements leave older packages there, and PhpStorm reports findings of those
+    (for example @throws tags that the required version no longer declares)."""
+    installed_file = directory / "vendor" / "composer" / "installed.json"
+    composer_file = directory / "composer.json"
+    if not installed_file.is_file() or not composer_file.is_file():
+        return []
+    installed = json.loads(installed_file.read_text(encoding="utf-8"))
+    packages = installed.get("packages", []) if isinstance(installed, dict) else installed
+    versions = {package["name"]: package.get("version", "") for package in packages}
+    replaced = {name for package in packages for name in {**package.get("replace", {}), **package.get("provide", {})}}
+    found = []
+    for name, constraint in json.loads(composer_file.read_text(encoding="utf-8")).get("require", {}).items():
+        if name == "php" or name.startswith(("ext-", "lib-")) or "/" not in name:
+            continue
+        if name not in versions:
+            if name not in replaced:
+                found.append(f"{name} {constraint}: not installed")
+            continue
+        version = version_tuple(versions[name])
+        if version is not None and satisfies(version, constraint) is False:
+            found.append(f"{name} {constraint}: {versions[name]} installed")
+    return found
+
+
 COMPOSER_SETTINGS = {
     # "Synchronize IDE settings with composer.json" off: it would set the PHP version and exclude the packages again
     "synchronizationState": "DONT_SYNCHRONIZE",
@@ -755,6 +834,9 @@ def main() -> int:
             )
         for schema in uncorrected_schemas(directory, resources):
             print(f"Schema without corrected copy in templates/phpstorm/schemas: {schema}")
+            schema_problems = True
+        for package in outdated_packages(directory):
+            print(f"Outdated in the environment, run composer-merge in its cli container: {package}")
             schema_problems = True
         for generated in missing_generated_classes(directory):
             print(f"Not generated, run bin/magento setup:di:compile in the environment: {generated}")

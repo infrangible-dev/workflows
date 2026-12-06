@@ -325,6 +325,13 @@ the development environment, so run the script again after `ads rise`. The scrip
 Composer synchronization (`.idea/workspace.xml`): when the installed packages changed, it ran when the project was
 opened and excluded the packages again, so `define()` and the LESS variables were unresolved right after opening.
 PhpStorm writes `workspace.xml` when it closes a project, so run the script while the project is closed.
+The script also reports packages of the `require` section of `composer.json` that the `vendor` folder of the
+development environment lacks or has in a version outside the constraint: the environment merges `composer.json` only
+when it is created, so after changing the requirements PhpStorm would analyse the module against the old packages
+(for example `@throws` tags that the required version no longer declares). Run the merge again in the cli container,
+as root with the Composer credentials of the web user, then `bin/magento setup:upgrade` and `setup:di:compile`:
+`docker exec -e COMPOSER_HOME=/var/www/.config/composer <system>_cli composer-merge --modulePath /var/www/module
+--appPath /var/www/magento`.
 
 The modules use the IDE profile "Magento", a copy of the PhpStorm default inspections. To write the inspection
 settings into it as well, close PhpStorm (it saves IDE profiles itself) and run:
