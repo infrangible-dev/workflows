@@ -18,6 +18,7 @@ andreas
 anodosys
 applebot
 backorder
+backorders
 banktransfer
 braintree
 bytespider
@@ -32,6 +33,7 @@ cpott
 crammd
 creditmemo
 crosssell
+curlopt
 custgroup
 dragonmantank
 dtime
@@ -50,6 +52,7 @@ finset
 firstday
 firstname
 flatrate
+followlocation
 formelementhookid
 formkey
 freeshipping
@@ -77,6 +80,7 @@ magento
 mailcatcher
 massaction
 maxage
+maxredirs
 mediabrowser
 mediumint
 mediumtext
