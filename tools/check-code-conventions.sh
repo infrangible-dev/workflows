@@ -1715,4 +1715,21 @@ if grep -rnP --include='*.php' --include='*.phtml' '\\x[0-9A-Fa-f]{2}[A-Za-z]' s
   failed=1
 fi
 
+# DataProvider attributes without @dataProvider annotation (PHPUnit 9 of Magento 2.4.6 and 2.4.7 reads only the annotation)
+missingDataProviders=$(find src -name '*.php' -print0 | xargs -0 -r perl -0777 -ne '
+  while (/(\/\*\*(?:(?!\*\/).)*?\*\/)\s*#\[DataProvider\(\x27(\w+)\x27\)\]/sg) {
+    my ($doc, $provider) = ($1, $2);
+    print "$ARGV: $provider\n" unless $doc =~ /\@dataProvider\s+\Q$provider\E\b/;
+  }')
+if [[ -n "${missingDataProviders}" ]]; then
+  echo "${missingDataProviders}"
+  message="Add '@dataProvider <method>' to the docblock of tests with #[DataProvider], PHPUnit 9 (Magento 2.4.6 and 2.4.7) reads only the annotation"
+  if [[ -n "${GITHUB_ACTIONS:-}" ]]; then
+    echo "::error::${message}"
+  else
+    echo "${message}" >&2
+  fi
+  failed=1
+fi
+
 exit "${failed}"
