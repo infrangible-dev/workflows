@@ -1693,4 +1693,26 @@ if [[ -n "${invalidKeywords}" ]]; then
   failed=1
 fi
 
+# simple variables in braces inside strings (PhpStorm "Unnecessary curly braces")
+if grep -rnP --include='*.php' --include='*.phtml' '\{\$\w+\}(?![\w\[]|->)' src; then
+  message="Write \"\$value\" instead of \"{\$value}\" when no letter, digit, [ or -> follows the variable"
+  if [[ -n "${GITHUB_ACTIONS:-}" ]]; then
+    echo "::error::${message}"
+  else
+    echo "${message}" >&2
+  fi
+  failed=1
+fi
+
+# hex escapes directly followed by letters (PhpStorm reports the joined letters as a typo, e.g. 'xBFsku')
+if grep -rnP --include='*.php' --include='*.phtml' '\\x[0-9A-Fa-f]{2}[A-Za-z]' src; then
+  message="Separate a hex escape from the following letters: \"\\xBF\" . \"sku\" instead of \"\\xBFsku\""
+  if [[ -n "${GITHUB_ACTIONS:-}" ]]; then
+    echo "::error::${message}"
+  else
+    echo "${message}" >&2
+  fi
+  failed=1
+fi
+
 exit "${failed}"
