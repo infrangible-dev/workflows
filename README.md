@@ -93,7 +93,12 @@ rejects modules that allow fewer PHP versions than the Magento versions they sup
      (`magento/magento-coding-standard`, `eslint/eslint.config.mjs`), which the Adobe Commerce Marketplace applies
      besides PHPCS, through `tools/check-eslint.sh <module> <magento> [--fix]`; only the module's own files with the
      copyright header, not bundled libraries; warnings fail as well; `--fix` applies the automatic fixes to the
-     module; locally, install Node.js with `cosyses Node.js 24.13`
+     module; locally, install Node.js with `cosyses Node.js 24.13`; the own rules of `tools/eslint/infrangible.mjs`
+     add findings of PhpStorm's JavaScript inspections, checked against the JavaScript of Magento: properties of
+     `window` that no JavaScript declares (`window.checkoutConfig`, which a template writes, comes from
+     `Magento_Checkout/js/model/quote` instead), and functions of Magento modules and libraries loaded with
+     `define()` or `require()` that are deprecated or called with a number of arguments that does not match their
+     `@param` tags (only `[name]` or `{Type=}` are optional)
    - every class, function and constant used by the module comes from a dependency in its `composer.json`, PHP
      extensions (`ext-<name>`) included, checked with
      [ComposerRequireChecker](https://github.com/maglnet/ComposerRequireChecker) through

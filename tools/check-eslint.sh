@@ -2,6 +2,10 @@
 # Checks the JavaScript of a module with the ESLint rules of the Magento coding standard (magento/magento-coding-standard,
 # eslint/eslint.config.mjs), which the Adobe Commerce Marketplace applies besides PHPCS; PHPCS checks no JavaScript.
 #
+# Besides these, the rules of tools/eslint/infrangible.mjs report findings of the JavaScript inspections of PhpStorm:
+# properties of window that no JavaScript declares, and deprecated functions of Magento or calls of them with a wrong
+# number of arguments.
+#
 # Only the module's own files are checked (with the copyright header of Andreas Knollmann), not bundled libraries like
 # select2.js, like the JavaScript checks of tools/check-code-conventions.sh. Warnings fail the check as well.
 #
@@ -37,6 +41,8 @@ if [[ ! -f "${standard}/eslint/eslint.config.mjs" ]]; then
 fi
 
 moduleDir="$(cd "${moduleDir}" && pwd)"
+magentoRoot="$(cd "${magentoRoot}" && pwd)"
+scriptDir="$(cd -P "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
 # the files of the module itself
 mapfile -t files < <(cd "${moduleDir}" && find src -name '*.js' -not -path '*/node_modules/*' -print0 |
@@ -65,10 +71,20 @@ for file in "${files[@]}"; do
   mkdir -p "${workDir}/$(dirname "${file}")"
   cp "${moduleDir}/${file}" "${workDir}/${file}"
 done
-cat > "${workDir}/eslint.config.mjs" <<'CONFIG'
+# the rules of the plugin load espree and globals from the packages of the coding standard next to it
+cp "${scriptDir}/eslint/infrangible.mjs" "${workDir}/infrangible.mjs"
+cat > "${workDir}/eslint.config.mjs" <<CONFIG
 import config from '../eslint/eslint.config.mjs';
+import infrangible from './infrangible.mjs';
 
-export default [{ignores: ['eslint.config.mjs']}].concat(config);
+export default [{ignores: ['eslint.config.mjs', 'infrangible.mjs']}].concat(config, [{
+    plugins: {infrangible},
+    settings: {infrangible: {magentoRoot: '${magentoRoot}', moduleRoot: '${moduleDir}/src'}},
+    rules: {
+        'infrangible/known-window-properties': 'error',
+        'infrangible/magento-function-calls': 'error'
+    }
+}]);
 CONFIG
 
 output=$(cd "${workDir}" && "${standardCopy}/node_modules/.bin/eslint" --max-warnings 0 "${fix[@]}" . 2>&1)
