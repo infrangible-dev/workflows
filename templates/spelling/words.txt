@@ -194,3 +194,6 @@ tofex
 # German example words, for example of the umlauts in URL keys
 buerostuehle
 bürostühle
+
+# German legal terms, for example in the keywords of composer.json
+grundpreis
