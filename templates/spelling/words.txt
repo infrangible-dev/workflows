@@ -197,3 +197,4 @@ bürostühle
 
 # German legal terms, for example in the keywords of composer.json
 grundpreis
+preisangabenverordnung
