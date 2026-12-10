@@ -22,8 +22,8 @@ backorders
 banktransfer
 braintree
 bytespider
-catalogrule
 cataloginventory
+catalogrule
 catalogsearch
 chacha
 checkmo
