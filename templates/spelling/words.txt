@@ -111,10 +111,12 @@ searchcheck
 seznam
 sgridcolumn
 showcart
+showmethod
 sitemapindex
 skus
 smtps
 softwareentwicklung
+specificerrmsg
 starttls
 subline
 superglobal
