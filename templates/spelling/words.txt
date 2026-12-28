@@ -17,6 +17,7 @@ analyse
 andreas
 anodosys
 applebot
+apsb
 backorder
 backorders
 banktransfer
@@ -36,6 +37,7 @@ creditmemo
 crosssell
 curlopt
 custgroup
+cves
 dragonmantank
 dtime
 eaov
@@ -66,6 +68,7 @@ groupable
 gstatic
 gteq
 gtin
+hotfixes
 hyvä
 ifnull
 indexnow
