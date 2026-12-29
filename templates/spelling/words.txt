@@ -49,6 +49,7 @@ esversion
 externalagent
 fastly
 fewedev
+fffd
 fielse
 filp
 finset
@@ -68,6 +69,7 @@ groupable
 gstatic
 gteq
 gtin
+gtins
 hotfixes
 hyvä
 ifnull
@@ -107,6 +109,7 @@ persistor
 philipp
 postdispatch
 predispatch
+preorder
 preselection
 qtys
 reindexing
@@ -198,6 +201,15 @@ vasileios
 # Names of bundled fonts and of former vendors of the modules
 reenie
 tofex
+
+# German genders and sizes in product feeds
+damen
+größe
+jungen
+mädchen
+männer
+männlich
+weiblich
 
 # German example words, for example of the umlauts in URL keys
 buerostuehle
