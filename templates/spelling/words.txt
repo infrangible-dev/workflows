@@ -208,3 +208,5 @@ grundpreis
 preisangabenverordnung
 holded
 unhold
+inputtype
+texteditor
