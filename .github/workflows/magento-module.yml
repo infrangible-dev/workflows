@@ -126,6 +126,13 @@ jobs:
           # 2.4.6), which Composer refuses to install; this installation is only used for the checks
           composer config policy.advisories.block false
           composer config repositories.module '{"type": "path", "url": "../module", "options": {"symlink": false}}'
+          # Hyvä is open source on GitHub, but not on Packagist; the packages of the Hyvä repository need a license key
+          if jq -e '.require | keys | any(startswith("hyva-themes/"))' ../module/composer.json >/dev/null; then
+            for hyvaRepository in magento2-theme-module magento2-compat-module-fallback magento2-mollie-theme-bundle; do
+              composer config "repositories.${hyvaRepository}" \
+                "{\"type\": \"vcs\", \"url\": \"https://github.com/hyva-themes/${hyvaRepository}.git\", \"no-api\": true}"
+            done
+          fi
           composer require --no-update "$(jq -r .name ../module/composer.json):*@dev"
           # the PHPStan configuration and rules of the module (infrangible/phpstan-magento in require-dev of the module,
           # which Composer does not install for a required package)
