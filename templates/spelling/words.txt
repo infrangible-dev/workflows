@@ -82,6 +82,7 @@ hyvä
 ifnull
 indexnow
 innodb
+instore
 knollmann
 lastname
 leftnav
