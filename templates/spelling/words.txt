@@ -130,6 +130,7 @@ reinit
 reinitable
 resetpasswordpost
 rijndael
+salesrule
 searchcheck
 sendfriend
 seznam
