@@ -11,7 +11,9 @@ adminhtml
 aitraffic
 aivisibility
 allmethods
+allowspecific
 allregion
+allspecificcountries
 amasty
 analyse
 andreas
@@ -141,6 +143,7 @@ sitemapindex
 skus
 smtps
 softwareentwicklung
+specificcountry
 specificerrmsg
 starttls
 subline
