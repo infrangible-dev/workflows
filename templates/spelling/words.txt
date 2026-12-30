@@ -41,6 +41,7 @@ cves
 dragonmantank
 dtime
 eaov
+echeck
 educoder
 enabledisable
 encryptor
@@ -130,6 +131,7 @@ starttls
 subline
 superglobal
 tablerate
+taxvat
 tierprice
 timestampdiff
 tinyint
