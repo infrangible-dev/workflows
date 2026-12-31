@@ -240,7 +240,7 @@ environment: `php tools/check-xml-schemas.php /var/www/module /var/www/magento`.
 way.
 
 `tools/check-admin-pages.mjs` opens the admin pages of a module in a real browser: every menu entry, the form to add an
-object, the first object to edit, and the list again after each form. It reports lost admin sessions, requests that are
+object, the first object to edit, the list again after each form, and the sections of its settings. It reports lost admin sessions, requests that are
 answered with an error, JavaScript errors and search fields that stay empty although a value is saved. It does not run
 in CI, because it needs a running shop and a saved object of each kind. It saves nothing and needs an admin user of its
 own, because a login ends the other sessions of the same user:

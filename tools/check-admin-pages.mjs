@@ -5,9 +5,9 @@
  * - errors and exceptions of JavaScript
  * - search fields (autocomplete) that stay empty although an object is saved
  *
- * The pages are the menu entries of the module (src/etc/adminhtml/menu.xml), and for each list the form to add an
- * object and the first object to edit. Every page is opened after the one before in the same session, so a page that
- * ends the session is found. Nothing is saved.
+ * The pages are the menu entries of the module (src/etc/adminhtml/menu.xml), for each list the form to add an object
+ * and the first object to edit, and the sections of the settings (src/etc/adminhtml/system.xml). Every page is opened
+ * after the one before in the same session, so a page that ends the session is found. Nothing is saved.
  *
  * Usage:
  *   ADMIN_PASSWORD=... node check-admin-pages.mjs <module directory> <admin URL> <admin user> [<path in the admin> ...]
@@ -163,6 +163,12 @@ const menu = `${moduleDirectory}/src/etc/adminhtml/menu.xml`;
 const paths = existsSync(menu)
     ? [...readFileSync(menu, 'utf8').matchAll(/\saction="([^"]+)"/g)].map((match) => match[1])
     : [];
+
+const system = `${moduleDirectory}/src/etc/adminhtml/system.xml`;
+if (existsSync(system)) {
+    paths.push(...[...readFileSync(system, 'utf8').matchAll(/<section\s[^>]*?\bid="([^"]+)"/g)]
+        .map((match) => `admin/system_config/edit/section/${match[1]}`));
+}
 
 const visit = async (path) => {
     if (!await check(path)) {
