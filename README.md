@@ -125,6 +125,10 @@ rejects modules that allow fewer PHP versions than the Magento versions they sup
      layout files) is validated against it with `tools/check-xml-schemas.php`, like Magento does when it reads the
      file, with every Magento version of the matrix, because the schemas differ between versions; an invalid
      `system.xml` would otherwise only show up as an error of Magento's console and admin after the release
+   - existing static files: the CSS and JavaScript files in the layout files and the RequireJS dependencies of the
+     module's JavaScript exist, also the dependencies of Magento's JavaScript files that the layout files load; checked
+     with `tools/check-static-files.php` and every Magento version of the matrix, because Magento removes files of its
+     library. In the developer mode, a missing file on a page of the admin logs the user out
 3. PHPStan with the `phpstan.neon` of the module, which includes `magento.neon` of
    [infrangible/phpstan-magento](https://github.com/infrangible-dev/phpstan-magento) from the Magento installation: level
    9, the `@throws` tags as PhpStorm expects them, typed properties that are read before they are set, the classes that
@@ -231,6 +235,21 @@ tools/check-deprecations.sh /usr/local/lib/composer-tools/phpstan-deprecation-ru
 `php tools/check-xml-schemas.php <module directory> <Magento directory>` runs the schema check of the XML files
 locally against the schemas of that Magento installation, for example in the cli container of the Anodosys development
 environment: `php tools/check-xml-schemas.php /var/www/module /var/www/magento`.
+
+`php tools/check-static-files.php <module directory> <Magento directory>` runs the check of the static files the same
+way.
+
+`tools/check-admin-pages.mjs` opens the admin pages of a module in a real browser: every menu entry, the form to add an
+object, the first object to edit, and the list again after each form. It reports lost admin sessions, requests that are
+answered with an error, JavaScript errors and search fields that stay empty although a value is saved. It does not run
+in CI, because it needs a running shop and a saved object of each kind. It saves nothing and needs an admin user of its
+own, because a login ends the other sessions of the same user:
+
+```bash
+docker run -d --rm --name admin-check -p 127.0.0.1:9222:9222 --add-host dev.infrangible.dev:host-gateway \
+  chromedp/headless-shell:latest --ignore-certificate-errors
+ADMIN_PASSWORD=... node tools/check-admin-pages.mjs ../m2-example https://dev.infrangible.dev/admin/ <admin user>
+```
 
 `tools/check-composer-requirements.sh <composer-require-checker> <module directory>` runs the dependency check of the
 workflow locally, for example in the cli container of the Anodosys development environment, where the vendor

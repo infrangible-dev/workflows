@@ -159,6 +159,11 @@ jobs:
         # the schemas differ between versions; an invalid etc/adminhtml/system.xml stops the console and the admin
         run: php workflows/tools/check-xml-schemas.php module "${MAGENTO_ROOT}"
 
+      - name: Static files
+        # CSS and JavaScript files the module refers to, with every Magento version, because Magento removes files of its
+        # library; a missing file on a page of the admin logs the user out in the developer mode
+        run: php workflows/tools/check-static-files.php module "${MAGENTO_ROOT}"
+
       - name: Code conventions
         if: matrix.phpcs
         # findings PhpStorm reports that PHPCS and PHPStan do not check, see the script
