@@ -159,9 +159,17 @@ await send('Network.enable');
 await send('Runtime.enable');
 await login();
 
+// menus name the ID of a route, the address has its front name
+const routes = `${moduleDirectory}/src/etc/adminhtml/routes.xml`;
+const frontNames = new Map(existsSync(routes)
+    ? [...readFileSync(routes, 'utf8').matchAll(/<route\s[^>]*>/g)]
+        .map(([route]) => [route.match(/\sid="([^"]+)"/)?.[1], route.match(/\sfrontName="([^"]+)"/)?.[1]])
+    : []);
+
 const menu = `${moduleDirectory}/src/etc/adminhtml/menu.xml`;
 const paths = existsSync(menu)
-    ? [...readFileSync(menu, 'utf8').matchAll(/\saction="([^"]+)"/g)].map((match) => match[1])
+    ? [...readFileSync(menu, 'utf8').matchAll(/\saction="([^"]+)"/g)]
+        .map((match) => match[1].replace(/^[^/]+/, (id) => frontNames.get(id) ?? id))
     : [];
 
 const system = `${moduleDirectory}/src/etc/adminhtml/system.xml`;
