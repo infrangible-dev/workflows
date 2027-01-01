@@ -239,6 +239,22 @@ environment: `php tools/check-xml-schemas.php /var/www/module /var/www/magento`.
 `php tools/check-static-files.php <module directory> <Magento directory>` runs the check of the static files the same
 way.
 
+`tools/check-module.sh` runs the checks of the workflow for one or more modules in an installed shop, before a push. A
+finding then shows up there and not as a failed run in GitHub Actions. All checks of a module run at the same time, and
+checks without their tool are listed as "not run". The workflow remains the decisive check, because it runs with every
+supported Magento version. The modules are in one directory with `workflows` and `magento`, the shop or a link to it. In
+the container of the shop:
+
+```bash
+cosyses Node.js 22.22
+cosyses CSpell 10.4
+cosyses PHPCPD 9.2
+cosyses Rector 2.8
+cosyses ComposerRequireChecker 4.24
+cosyses PHPStanDeprecationRules 2.0
+workflows/tools/check-module.sh magento m2-example m2-another-example
+```
+
 `tools/check-admin-pages.mjs` opens the admin pages of a module in a real browser: every menu entry, the form to add an
 object, the first object to edit, the list again after each form, and the sections of its settings. It reports lost admin sessions, requests that are
 answered with an error, JavaScript errors and search fields that stay empty although a value is saved. It does not run
