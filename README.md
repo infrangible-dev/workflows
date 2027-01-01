@@ -218,8 +218,8 @@ tools/sync-module-config.sh --check ../m2-*    # only list modules with missing 
 Directories without `composer.json` and `src` are skipped. The script also requires
 [infrangible/phpstan-magento](https://github.com/infrangible-dev/phpstan-magento) in `require-dev` of the module, in
 the version of `phpstanPackageVersion` in the script (raise it to move the modules to a new release of the package at
-their next synchronization), and removes the PHPStan files that earlier versions of the templates copied into the
-modules (`phpstan-rules`, `phpstan.bootstrap.php`, ...).
+their next synchronization), and reports the PHPStan files that earlier versions of the templates copied into the
+modules (`phpstan-rules`, `phpstan.bootstrap.php`, ...), which have to be deleted by hand.
 
 ## Tools
 

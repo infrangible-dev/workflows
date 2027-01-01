@@ -3,7 +3,7 @@
 # Copies the shared configuration of the Magento modules (templates/magento-module) into module directories, or checks
 # whether the modules are up to date. Also requires the PHPStan configuration and rules of the modules
 # (infrangible/phpstan-magento, in the version of phpstanPackageVersion below) in require-dev of composer.json, and
-# removes the copies of the PHPStan files that were part of the templates before.
+# reports copies of the PHPStan files that were part of the templates before, which have to be deleted by hand.
 #
 # Usage:
 #   sync-module-config.sh [--check] <module directory> [<module directory> ...]
@@ -92,13 +92,9 @@ for moduleDirectory in "${moduleDirectories[@]}"; do
       continue
     fi
 
-    if [[ "${check}" == 1 ]]; then
-      echo "Obsolete: ${target}"
-      outdated=1
-    else
-      echo "Removing: ${target}"
-      rm -rf "${target}"
-    fi
+    # only reported: delete it with an own command
+    echo "Obsolete, please delete: ${target}"
+    outdated=1
   done
 
   # composer.json with 4 spaces as Composer writes it; the order of the other entries stays

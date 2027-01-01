@@ -27,8 +27,6 @@ if [[ "$#" -eq 0 ]]; then
 fi
 
 tools="$(cd -P "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-results="$(mktemp -d)"
-trap 'rm -rf "${results}"' EXIT
 missing=()
 deprecationsDir="${DEPRECATIONS_DIR:-/usr/local/lib/composer-tools/phpstan-deprecation-rules}"
 
@@ -71,6 +69,7 @@ for module in "${modules[@]}"; do
   cd "${module}" || exit 1
   name="$(basename "${PWD}")"
   missing=()
+  results="$(mktemp -d)"
   export MAGENTO_ROOT="${magentoRoot}"
 
   check "installed-copy" sameAsInShop
@@ -108,12 +107,14 @@ for module in "${modules[@]}"; do
   fi
   wait
 
-  # the last one, because PHPStan must not find a vendor directory in the module
-  if command -v composer-require-checker >/dev/null && [[ ! -e vendor ]]; then
-    ln -s "${magentoRoot}/vendor" vendor
-    check "dependencies" "${tools}/check-composer-requirements.sh" "$(command -v composer-require-checker)" .
+  # in a copy, because PHPStan must not find a vendor directory in the module
+  if command -v composer-require-checker >/dev/null; then
+    mkdir "${results}/copy"
+    cp -r composer.json src "${results}/copy/"
+    ln -s "${magentoRoot}/vendor" "${results}/copy/vendor"
+    check "dependencies" "${tools}/check-composer-requirements.sh" "$(command -v composer-require-checker)" \
+      "${results}/copy"
     wait
-    rm vendor
   else
     missing+=("dependencies")
   fi
@@ -130,7 +131,6 @@ for module in "${modules[@]}"; do
     fi
   done
   echo "== ${name}: ${passed} checks passed${missing[*]:+, not run: ${missing[*]}}"
-  rm -f "${results}"/*
 done
 
 exit "${failed}"
