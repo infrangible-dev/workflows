@@ -1732,4 +1732,25 @@ if [[ -n "${missingDataProviders}" ]]; then
   failed=1
 fi
 
+# the other way round: @dataProvider annotations without DataProvider attribute (PHPUnit 12 of Magento 2.4.9 reads only
+# the attribute and calls the test without arguments)
+missingDataProviders=$(find src -name '*.php' -print0 | xargs -0 -r perl -0777 -ne '
+  while (/(\/\*\*(?:(?!\*\/).)*?\*\/)((?:\s*#\[[^\n]*\])*)/sg) {
+    my ($doc, $attributes) = ($1, $2);
+    while ($doc =~ /\@dataProvider\s+(\w+)/g) {
+      my $provider = $1;
+      print "$ARGV: $provider\n" unless $attributes =~ /DataProvider\(\x27\Q$provider\E\x27\)/;
+    }
+  }')
+if [[ -n "${missingDataProviders}" ]]; then
+  echo "${missingDataProviders}"
+  message="Add #[DataProvider('<method>')] to tests with '@dataProvider', PHPUnit 12 (Magento 2.4.9) reads only the attribute"
+  if [[ -n "${GITHUB_ACTIONS:-}" ]]; then
+    echo "::error::${message}"
+  else
+    echo "${message}" >&2
+  fi
+  failed=1
+fi
+
 exit "${failed}"
