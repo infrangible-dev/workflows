@@ -11,6 +11,9 @@
 # The phpstan.neon of the modules includes the rules of infrangible/phpstan-magento from ../magento, so the directory
 # "magento" next to the modules has to be the shop or a link to it, like in the workflow.
 #
+# PHPUnit and PHPStan load the classes of the module that is installed in the shop. A module whose installed copy differs
+# from the checked directory fails, because the checks would report the state of the old files.
+#
 # Usage: tools/check-module.sh <Magento root> <module directory> [<module directory> ...]
 # Exit code: 0 if no check failed, 1 otherwise
 
@@ -36,6 +39,21 @@ check() {
   ( "$@" >"${results}/${name}.log" 2>&1; echo "$?" >"${results}/${name}.status" ) &
 }
 
+# compares the sources with the copy of the module in the shop
+sameAsInShop() {
+  local moduleName installed
+  moduleName="$(sed -n 's/.*<module name="\([A-Za-z0-9]*_[A-Za-z0-9]*\)".*/\1/p' src/etc/module.xml | head -n 1)"
+  installed="$(php -r '
+    require $argv[1] . "/app/autoload.php";
+    echo (new Magento\Framework\Component\ComponentRegistrar())->getPath("module", $argv[2]);
+  ' "${magentoRoot}" "${moduleName}")"
+  if [[ -z "${installed}" ]]; then
+    echo "${moduleName} is not installed in the shop, install or copy it first"
+    return 1
+  fi
+  diff -rq src "${installed}" || { echo "Update the module in the shop first: ${installed}"; return 1; }
+}
+
 phpUnit() {
   [[ -d src/Test/Unit ]] || { echo "No unit tests"; return 0; }
   "${magentoRoot}/vendor/bin/phpunit" -c phpunit.xml --colors=never | tee "${results}/phpunit.out"
@@ -55,6 +73,7 @@ for module in "${modules[@]}"; do
   missing=()
   export MAGENTO_ROOT="${magentoRoot}"
 
+  check "installed-copy" sameAsInShop
   check "coding-standard" "${magentoRoot}/vendor/bin/phpcs"
   check "xml-schemas" php "${tools}/check-xml-schemas.php" . "${magentoRoot}"
   check "static-files" php "${tools}/check-static-files.php" . "${magentoRoot}"
