@@ -1753,4 +1753,31 @@ if [[ -n "${missingDataProviders}" ]]; then
   failed=1
 fi
 
+# mocks that expect no call (PHPUnit 12 of Magento 2.4.9 reports a notice, which fails the unit tests); mocks that are
+# returned to another method or assigned to a property get their expectations elsewhere
+mocksWithoutExpectations=$(find src -name '*Test.php' -print0 | xargs -0 -r perl -0777 -ne '
+  next if /AllowMockObjectsWithoutExpectations/;
+  for my $function (split /(?=\n    (?:public|private|protected) (?:static )?function )/) {
+    while ($function =~ /(return\s+|=\s*)?\$this->createMock\((\w+)::class\)/g) {
+      my ($before, $class, $start) = ($1 // "", $2, $-[0]);
+      next if $before =~ /^return/;
+      if ($before ne "") {
+        next unless substr($function, 0, $start) =~ /(?<!->)(\$\w+)\s*$/;
+        my $variable = $1;
+        next if $function =~ /\Q$variable\E\s*->expects\(/ || $function =~ /return [^;]*\Q$variable\E\b/;
+      }
+      print "$ARGV: createMock($class\::class)\n";
+    }
+  }')
+if [[ -n "${mocksWithoutExpectations}" ]]; then
+  echo "${mocksWithoutExpectations}"
+  message="Use createStub() for test doubles without expects(), PHPUnit 12 (Magento 2.4.9) reports mocks without expectations"
+  if [[ -n "${GITHUB_ACTIONS:-}" ]]; then
+    echo "::error::${message}"
+  else
+    echo "${message}" >&2
+  fi
+  failed=1
+fi
+
 exit "${failed}"
