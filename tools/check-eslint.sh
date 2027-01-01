@@ -66,7 +66,6 @@ if [[ ! -d "${standardCopy}/node_modules" ]]; then
 fi
 
 workDir=$(mktemp -d "${standardCopy}/check.XXXXXX")
-trap 'rm -rf "${workDir}"' EXIT
 for file in "${files[@]}"; do
   mkdir -p "${workDir}/$(dirname "${file}")"
   cp "${moduleDir}/${file}" "${workDir}/${file}"

@@ -86,7 +86,7 @@ for module in "${modules[@]}"; do
     missing+=("javascript")
   fi
   if command -v phpcpd >/dev/null; then
-    check "duplicated-code" "${tools}/check-duplicated-code.sh" . "$(command -v phpcpd)"
+    check "duplicated-code" "${tools}/check-duplicated-code.sh" . "$(command -v phpcpd)" "${magentoRoot}"
   else
     missing+=("duplicated-code")
   fi

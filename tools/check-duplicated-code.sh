@@ -9,7 +9,7 @@
 #   Move the values a template computes into methods of its block.
 #
 # Usage: tools/check-duplicated-code.sh <module directory> [<phpcpd binary>, default: phpcpd]
-#        [<Magento root with the required modules in vendor>, default: $MAGENTO_ROOT]
+#        [<Magento root with the required modules in vendor or app/code>, default: $MAGENTO_ROOT]
 #
 # Install phpcpd in a container with Cosyses: cosyses PHPCPD 9.2
 
@@ -30,7 +30,6 @@ result=0
 
 # the templates are copied into a folder of their own, as phpcpd cannot leave out the PHP files of the other modules
 templateDir=$(mktemp -d)
-trap 'rm -rf "${templateDir}"' EXIT
 
 copyTemplates() {
   local sourceDir="${1}"
@@ -50,8 +49,12 @@ fi
 
 if [[ -n "${magentoRoot}" ]]; then
   while IFS= read -r package; do
+    # app/code/Infrangible/CatalogProductOption for infrangible/m2-catalog-product-option
+    appCodeDir="${magentoRoot}/app/code/Infrangible/$(sed -E 's#^infrangible/m2-##; s#(^|-)([a-z0-9])#\U\2#g' <<<"${package}")"
     if [[ -d "${magentoRoot}/vendor/${package}/src" ]]; then
       copyTemplates "${magentoRoot}/vendor/${package}/src" "${templateDir}/required/${package}/src"
+    elif [[ -d "${appCodeDir}" ]]; then
+      copyTemplates "${appCodeDir}" "${templateDir}/required/${package}/src"
     else
       >&2 echo "Required module not found in ${magentoRoot}/vendor: ${package}"
     fi
